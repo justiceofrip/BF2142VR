@@ -12,6 +12,9 @@ int main(){
  CHECK(StockVehicleRole("eu_fav")==VehicleRole::Driver);CHECK(StockVehicleRole("eu_fav_secondposition")==VehicleRole::Aimed);
  CHECK(StockVehicleRole("us_heavy_mech")==VehicleRole::Aimed);CHECK(StockVehicleRole("us_ag")==VehicleRole::Pilot);
  CHECK(StockVehicleRole("as_tank")==VehicleRole::PitchAimed);CHECK(StockVehicleRole("unknown")==VehicleRole::Unknown);
+ CHECK(StockVehicleRole("as_hov_light")==VehicleRole::PitchAimed);CHECK(StockVehicleRole("as_hov_light_gunner")==VehicleRole::Aimed);
+ CHECK(StockVehicleRole("eu_ifv")==VehicleRole::Aimed);CHECK(StockVehicleRole("eu_ifv_machinegunl_base")==VehicleRole::Aimed);
+ CHECK(StockVehicleRole("eu_titan_playtest_bots")==VehicleRole::Passenger);CHECK(StockVehicleRole("as_titan_playtest_bots")==VehicleRole::Passenger);
  VehicleSample s{1,2,3,VehicleRole::Aimed,At()};VehicleView view;M native=At(0,2,1);
  auto stable=view.Update(s,native);CHECK(stable&&Near(stable->values[3][1],2));
  // Turret turns cannot become a second headset turn. Chassis translation and

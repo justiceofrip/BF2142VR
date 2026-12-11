@@ -20,6 +20,10 @@ struct OpticDefinition {
     bool opaqueLens=false;
     // EU assault rifle: blue split brackets and a red bore-zero dot, no range HUD.
     bool euRifleBrackets=false;
+    // Optional second exact native zoom factor (e.g. Project Remaster v17).
+    float alternateNativeFactor=0.f;
+    // Mod-only weapon templates absent from stock BF2142 v1.51.
+    bool modOnly=false;
 };
 std::span<const OpticDefinition> GunOpticDefinitions() noexcept;
 const OpticDefinition* FindGunOptic(std::string_view name) noexcept;

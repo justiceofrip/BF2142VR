@@ -12,7 +12,7 @@ constexpr OpticDefinition definitions[]={
     // Inset from the bezel. A reflex sight overlays only its dot, with no
     // magnified replay or zoomed rectangle surrounding the gun.
     {"eu_mg",{0,.08563f,-.1332f},.0123f,.0104f,true,.59f,1.f},
-    {"eu_ar_rifle",{0,.095f,-.081f},.0114f,.0137f,false,.484f,2.f,false,false,true},
+    {"eu_ar_rifle",{0,.095f,-.081f},.0114f,.0137f,false,.484f,2.f,false,false,true,.45f},
     {"as_ar_rifle",{-.0012f,.0815f,-.069f},.0098f,.0098f,false,.484f,2.f},
     {"eu_sni",{0,.0974f,-.073f},.0210f,.0084f,true,.312f,4.f},
     {"as_sni",{.0008f,.091f,-.225f},.0118f,.0118f,false,.312f,4.f},
@@ -24,22 +24,32 @@ constexpr OpticDefinition definitions[]={
     // Their off-bore position shares the existing finite bore-zero projection.
     {"eu_av",{-.07075f,.0778f,.0665f},.0310f,.0110f,true,.85f,1.5f},
     {"as_av",{-.16296f,.06845f,.0980f},.0300f,.0225f,true,.85f,1.5f},
-    {"unl_av_rifle",{-.00025f,.09275f,-.3257f},.0150f,.0140f,false,.59f,2.f},
+    {"unl_av_rifle",{-.00025f,.09275f,-.3257f},.0150f,.0140f,false,.59f,2.f,false,false,false,.312f},
     // Remaining stock/unlock optics, including promotion and attachment modes.
     {"as_mg",{.00172f,.0759f,-.1410f},.0110f,.0100f,false,.59f,1.f,false,true},
     {"unl_carbine",{0,.08749f,-.0503f},.0120f,.0120f,false,.59f,1.5f},
-    {"unl_har_rifle",{0,.09568f,-.0169f},.0120f,.0120f,false,.41f,2.5f},
+    {"unl_har_rifle",{0,.09568f,-.0169f},.0120f,.0120f,false,.41f,2.5f,false,false,false,.4f},
     {"unl_lar_rifle",{-.03435f,.08228f,-.0169f},.0100f,.0100f,false,.59f,1.5f},
-    {"unl_hmg",{0,.11833f,-.2139f},.0039f,.0103f,true,.484f,2.f},
+    {"unl_hmg",{0,.11833f,-.2139f},.0039f,.0103f,true,.484f,2.f,false,false,false,.65f},
     {"unl_best_buy_rifle",{.00014f,.1371f,-.1590f},.0120f,.0120f,false,.484f,2.f},
-    {"eu_aa",{-.07075f,.0778f,.0665f},.0310f,.0110f,true,.484f,2.f},
+    {"eu_aa",{-.07075f,.0778f,.0665f},.0310f,.0110f,true,.484f,2.f,false,false,false,.85f},
     {"as_aa",{-.16296f,.06845f,.0980f},.0300f,.0225f,true,.484f,2.f},
     // These are separate GenericFireArm objects, not the parent rifle name.
     {"eu_ar_rocket",{0,.095f,-.081f},.0114f,.0137f,false,.484f,2.f,false,false,true},
     {"as_ar_rocket",{-.0012f,.0815f,-.069f},.0098f,.0098f,false,.484f,2.f},
-    {"unl_har_rocket",{0,.09568f,-.0169f},.0120f,.0120f,false,.41f,2.5f},
+    {"unl_har_rocket",{0,.09568f,-.0169f},.0120f,.0120f,false,.41f,2.5f,false,false,false,.484f},
     {"unl_lar_rocket",{-.03435f,.08228f,-.0169f},.0100f,.0100f,false,.484f,1.5f},
-    {"unl_best_buy_rocket",{.00014f,.1371f,-.1590f},.0120f,.0120f,false,.484f,2.f}
+    {"unl_best_buy_rocket",{.00014f,.1371f,-.1590f},.0120f,.0120f,false,.484f,2.f},
+    // BF2142 Project Remaster v17 Final optical weapons (measured geom 0 / LOD 0).
+    {"as_ar_vostok",{-.00179f,.08908f,-.0981f},.0120f,.0120f,false,.85f,1.5f,false,false,false,0.f,true},
+    {"as_rsvk_taganrog",{0,.1580f,-.0510f},.0170f,.0170f,true,.33f,4.f,false,false,false,0.f,true},
+    {"eu_ar_scar11",{0,.095f,-.081f},.0114f,.0137f,false,.45f,2.f,false,false,false,0.f,true},
+    {"eu_rorsch_mk_v",{-.00067f,.09736f,.0031f},.0145f,.0145f,false,.462f,2.5f,false,false,false,0.f,true},
+    {"eu_seburo_sr",{-.00003f,.09210f,-.1350f},.0108f,.0108f,false,.33f,4.f,false,false,false,0.f,true},
+    {"proton_smg",{-.00037f,.08784f,.0562f},.0115f,.0108f,false,.749f,1.f,true,true,false,0.f,true},
+    {"unl_lmg",{-.01474f,.06598f,-.2952f},.0050f,.0050f,false,.7f,1.f,true,false,false,0.f,true},
+    {"unl_sni_lasergun",{0,.08822f,.0280f},.0130f,.0129f,false,.462f,2.5f,false,false,false,0.f,true},
+    {"unl_sni_skr42",{-.00164f,.08120f,-.2327f},.0114f,.0113f,false,.462f,2.5f,false,false,false,0.f,true}
 };
 V Sub(V a,V b){return {a.x-b.x,a.y-b.y,a.z-b.z};}
 V Add(V a,V b){return {a.x+b.x,a.y+b.y,a.z+b.z};}

@@ -51,6 +51,17 @@ foreach(string secret in new[]{"secret123","abc.def","name@example.com","Somebod
 Check(report.Contains("0xC0000005")&&report.Contains("Verified mesh abcdef1234"),"diagnostics retain actionable error/hash");
 Check(Diagnostics.IssueUrl("v1 & injected","report.txt").StartsWith("https://github.com/justiceofrip/BF2142VR/issues/new?title="),"issue destination fixed");
 Check(!Diagnostics.IssueUrl("v1 & injected","report.txt").Contains(" & "),"issue fields escaped");
+Check(InstallService.ValidModName("Project_Remaster_v17_Final")&&InstallService.ValidModName("bf2142"),"valid mod names");
+foreach(string badMod in new[]{"","../escape","mods/bf2142","bad mod","remaster;foo"})Check(!InstallService.ValidModName(badMod),"reject mod "+badMod);
+string modTestRoot=Path.Combine(Path.GetTempPath(),"bfvr-mod-tests-"+Guid.NewGuid().ToString("N"));
+try {
+ string remDir=Path.Combine(modTestRoot,"mods","Project_Remaster_v17_Final");Directory.CreateDirectory(remDir);
+ File.WriteAllText(Path.Combine(remDir,"Mod.desc"),"<mod><title> Project Remaster v17 Final </title></mod>");
+ Directory.CreateDirectory(Path.Combine(modTestRoot,"mods","bf2142"));
+ Directory.CreateDirectory(Path.Combine(modTestRoot,"mods","empty_folder"));
+ var discovered=InstallService.DiscoverMods(modTestRoot);
+ Check(discovered.Length==2&&discovered[0].Folder=="bf2142"&&discovered[1].Folder=="Project_Remaster_v17_Final"&&discovered[1].Label.Contains("Project Remaster v17 Final"),"discover installed mods");
+}finally{Directory.Delete(modTestRoot,true);}
 Console.WriteLine($"PASS: {checks} installer feed/cache/update checks");
 sealed class FakeHttp(Dictionary<string,byte[]> files):HttpMessageHandler {
  public int Requests;

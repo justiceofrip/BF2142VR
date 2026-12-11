@@ -130,6 +130,44 @@ def decode(raw,size):
         image=im.convert('RGBA').resize((size,size),Image.Resampling.BICUBIC)
         return image.tobytes('raw','BGRA')
 
+def valid_mod_name(name):
+    return bool(name) and all(('a'<=c<='z') or ('A'<=c<='Z') or ('0'<=c<='9') or c in '_-' for c in name)
+
+def discover_mods(game):
+    mods_dir=child(game,'mods')
+    if not mods_dir.is_dir(): return []
+    found=[]
+    for entry in sorted(mods_dir.iterdir(),key=lambda p:p.name.lower()):
+        if entry.name.lower()=='bf2142' or not entry.is_dir() or entry.is_symlink() or entry.is_junction(): continue
+        if not valid_mod_name(entry.name): continue
+        if (entry/'Objects'/'Weapons_client.zip').is_file(): found.append(entry.name)
+    return found
+
+def build_mod_equipment(game,mod,output):
+    if not valid_mod_name(mod) or mod.lower()=='bf2142': raise ValueError('Invalid custom mod folder: '+str(mod))
+    stock_objects=child(game,'mods/bf2142/Objects')
+    mod_objects=child(game,'mods/'+mod+'/Objects')
+    mod_weapons=mod_objects/'Weapons_client.zip'
+    if not mod_weapons.is_file(): raise ValueError('Custom mod has no Objects/Weapons_client.zip: '+mod)
+    extras=[p for p in [
+        stock_objects/'Common_client.zip',
+        stock_objects/'Common_bp1_client.zip',
+        stock_objects/'Weapons_bp1_client.zip',
+        mod_objects/'Common_client.zip',
+        mod_objects/'Common_bp1_client.zip',
+    ] if p.is_file()]
+    temp=output.with_name(output.name+'.bfvr-'+uuid.uuid4().hex+'.pending')
+    try:
+        print('Building body equipment for mod',mod+'...',flush=True)
+        equipment.export(stock_objects/'Weapons_client.zip',temp,None,extras,decode=decode,overlays=[mod_weapons],texture_size=128)
+        os.replace(temp,output)
+        temp_json=temp.with_suffix('.json')
+        if temp_json.exists(): os.replace(temp_json,output.with_suffix('.json'))
+    finally:
+        if temp.exists(): temp.unlink()
+        temp_json=temp.with_suffix('.json')
+        if temp_json.exists(): temp_json.unlink()
+
 def build_assets(game,stage,original):
     objects=child(game,'mods/bf2142/Objects');source=objects/'Weapons_client.zip';target=stage/'generated/Weapons_client.zip';target.parent.mkdir()
     if original in (UNBOUNDED_COMPLETE,SMOOTH_COMPLETE):
@@ -168,6 +206,11 @@ def build_assets(game,stage,original):
     assets=stage/'generated'
     print('Building body equipment...',flush=True)
     equipment.export(source,assets/'BodyEquipment.bin',None,[objects/'Common_client.zip'],decode=decode)
+    for mod in discover_mods(game):
+        try:
+            build_mod_equipment(game,mod,assets/('BodyEquipment-'+mod+'.bin'))
+        except Exception as err:
+            print('Skipping optional mod body equipment for',mod+':',err,flush=True)
     print('Building walker hangar...',flush=True)
     lobby.export(objects,assets/'LobbyScene.bin',None,decode=decode)
     # The optional SteamVR image is extracted from the owner's menu archive.
@@ -423,10 +466,16 @@ def check(root):
     print('Installation verified:',VERSION)
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['install','check','uninstall','assets','repair-weapon','apply']);p.add_argument('--game',type=Path);p.add_argument('--payload',type=Path);p.add_argument('--root',type=Path);p.add_argument('--output',type=Path);p.add_argument('--name',choices=sorted(weapons.NAMES));p.add_argument('--input',type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['install','check','uninstall','assets','repair-weapon','apply','mod-assets']);p.add_argument('--game',type=Path);p.add_argument('--payload',type=Path);p.add_argument('--root',type=Path);p.add_argument('--output',type=Path);p.add_argument('--name',choices=sorted(weapons.NAMES));p.add_argument('--input',type=Path);p.add_argument('--mod',type=str);a=p.parse_args()
     if a.action=='repair-weapon':
         if not a.name or not a.input or not a.output:p.error('repair-weapon requires --name, --input and --output')
         repair_worker.repair_one(a.name,a.input,a.output)
+    elif a.action=='mod-assets':
+        if not a.root or not a.mod:p.error('mod-assets requires --root and --mod')
+        root=a.root.resolve();game=root.parent.resolve()
+        if not valid_mod_name(a.mod):raise ValueError('Invalid mod name: '+a.mod)
+        target=child(root,'generated/BodyEquipment-'+a.mod+'.bin')
+        build_mod_equipment(game,a.mod,target)
     elif a.action=='apply':
         if not a.game or not a.payload:p.error('apply requires --game and --payload')
         with install_lock(a.game):

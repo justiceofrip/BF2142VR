@@ -28,6 +28,8 @@ internal static class Program {
 public sealed partial class SetupForm : Form {
  readonly string dataRoot=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"BF2142VR","Updater");
  readonly TextBox game=new(){Dock=DockStyle.Fill};
+ readonly ComboBox modPicker=new(){Dock=DockStyle.Fill,DropDownStyle=ComboBoxStyle.DropDownList};
+ bool updatingMods;
  readonly Label installed=new(){AutoSize=true};
  readonly Label available=new(){AutoSize=true,Text="Checking for updates..."};
  readonly Label status=new(){AutoSize=true,MaximumSize=new Size(720,70),Text="Select your installed Battlefield 2142 folder."};
@@ -57,7 +59,8 @@ public sealed partial class SetupForm : Form {
   report.Click+=(_,_)=>SaveReport();
   issue.Click+=(_,_)=>{if(SaveReport())try{Process.Start(new ProcessStartInfo(Diagnostics.IssueUrl(release?.Version??InstallService.InstalledVersion(game.Text),reportPath!)){UseShellExecute=true});}catch(Exception e){Report(e);}};
   credits.Click+=(_,_)=>{using var box=new Form{Text="Credits and licenses",Size=new Size(780,580),StartPosition=FormStartPosition.CenterParent};var text=new TextBox{Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Dock=DockStyle.Fill};text.Text="Battlefield 2142 VR by justiceofrip. Based on BFVR by JayBiggsGMG and contributors.\r\nBattlefield 2142 walker imagery and title logo: EA / DICE. Community project; not endorsed by EA.\r\nhttps://github.com/justiceofrip/BF2142VR\r\n\r\n";foreach(var name in new[]{"License","DotnetLicense","DotnetNotices"}){using var stream=System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("BF2142.Installer."+name);if(stream is not null){using var reader=new StreamReader(stream);text.AppendText(reader.ReadToEnd()+"\r\n\r\n");}}box.Controls.Add(text);box.ShowDialog(this);};
-  play.Click+=(_,_)=>{try{InstallService.Launch(game.Text);}catch(Exception e){Report(e);}};
+  play.Click+=(_,_)=>{try{InstallService.Launch(game.Text,SelectedMod());}catch(Exception e){Report(e);}};
+  modPicker.SelectedIndexChanged+=(_,_)=>{if(!updatingMods)try{UpdateStore.Atomic(Path.Combine(dataRoot,"selected-mod.txt"),SelectedMod());}catch{}};
   community.Click+=async(_,_)=>await PlayCommunity();
   FormClosing+=(_,e)=>{if(playingCommunity){e.Cancel=true;status.Text="Keep the launcher open for multiplayer. Close BF2142 first.";}else if(busy){e.Cancel=true;status.Text=applying?"Finishing installation safely. Please keep this window open.":"Cancel the download before closing.";}};
   FormClosed+=(_,_)=>feed.Dispose();
@@ -70,7 +73,26 @@ public sealed partial class SetupForm : Form {
   using var picker=new OpenFileDialog{Title="Select your installed BF2142.exe",Filter="Battlefield 2142|BF2142.exe",CheckFileExists=true};
   if(picker.ShowDialog(this)==DialogResult.OK){game.Text=Path.GetDirectoryName(picker.FileName)!;UpdateStore.Atomic(Path.Combine(dataRoot,"game-path.txt"),game.Text);}
  }
- void RefreshInstalled() {installed.Text="Installed: "+InstallService.InstalledVersion(game.Text);play.Enabled=community.Enabled=!busy&&!playingCommunity&&File.Exists(Path.Combine(game.Text,"BF2142VR","tools","Player.ps1"));}
+ string SelectedMod()=>modPicker.SelectedItem is ModEntry entry?entry.Folder:"bf2142";
+ void RefreshMods() {
+  updatingMods=true;
+  try {
+   string saved="bf2142";
+   string modFile=Path.Combine(dataRoot,"selected-mod.txt");
+   if(File.Exists(modFile)){string text=File.ReadAllText(modFile).Trim();if(InstallService.ValidModName(text))saved=text;}
+   string current=modPicker.SelectedItem is ModEntry e?e.Folder:saved;
+   var entries=InstallService.DiscoverMods(game.Text);
+   modPicker.BeginUpdate();
+   try {
+    modPicker.Items.Clear();
+    foreach(var entry in entries)modPicker.Items.Add(entry);
+    int idx=Array.FindIndex(entries,x=>x.Folder.Equals(current,StringComparison.OrdinalIgnoreCase));
+    if(idx<0)idx=Array.FindIndex(entries,x=>x.Folder.Equals(saved,StringComparison.OrdinalIgnoreCase));
+    modPicker.SelectedIndex=idx>=0?idx:0;
+   } finally {modPicker.EndUpdate();}
+  } finally {updatingMods=false;}
+ }
+ void RefreshInstalled() {installed.Text="Installed: "+InstallService.InstalledVersion(game.Text);RefreshMods();play.Enabled=community.Enabled=!busy&&!playingCommunity&&File.Exists(Path.Combine(game.Text,"BF2142VR","tools","Player.ps1"));}
  async Task PlayCommunity() {
   if(busy||playingCommunity)return;
   playingCommunity=true;SetBusy(true);cancel.Enabled=false;
@@ -87,7 +109,7 @@ public sealed partial class SetupForm : Form {
   }catch(Exception e){Report(e);}
   finally{playingCommunity=false;SetBusy(false);}
  }
- void SetBusy(bool value) {busy=value;browse.Enabled=game.Enabled=check.Enabled=!value;install.Enabled=repair.Enabled=!value&&release is not null;cancel.Enabled=value&&!applying;RefreshInstalled();}
+ void SetBusy(bool value) {busy=value;browse.Enabled=game.Enabled=modPicker.Enabled=check.Enabled=!value;install.Enabled=repair.Enabled=!value&&release is not null;cancel.Enabled=value&&!applying;RefreshInstalled();}
  void Append(string text) {if(IsDisposed)return;if(InvokeRequired){BeginInvoke(()=>Append(text));return;}session.AppendLine(text);
   try {File.AppendAllText(Path.Combine(dataRoot,"launcher-session.log"),Diagnostics.Redact(text,game.Text,Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),dataRoot)+Environment.NewLine);} catch(IOException){} catch(UnauthorizedAccessException){}
   if(log.TextLength>80000)log.Text=log.Text[^40000..];log.AppendText(text+Environment.NewLine);if(text.StartsWith("Preparing weapon")||text.StartsWith("Repairing weapon")||text.StartsWith("Building "))status.Text=text;}

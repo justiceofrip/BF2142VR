@@ -47,7 +47,10 @@ M KnifeInGrip(const M& grip) noexcept {
     M attachment{};for(int i=0;i<4;++i)attachment.values[i][i]=1;
     attachment.values[3]={0,-.006f,.100f,1};return Multiply(attachment,grip);
 }
-bool PistolWeapon(std::string_view name) noexcept {return name=="eu_handgun"||name=="as_handgun";}
+bool PistolWeapon(std::string_view name) noexcept {
+    return name=="eu_handgun"||name=="as_handgun"||
+           name=="handgun_eu_omnicorp_auto9"||name=="handgun_magnum"||name=="smg_pistol";
+}
 bool PistolSupportEligible(bool pressed,bool previous,float separation) noexcept {
     return pressed && std::isfinite(separation)&&separation>=0&&separation<(previous?.21f:.14f);
 }

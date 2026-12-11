@@ -7,6 +7,7 @@ using namespace bfvr;using namespace bfvr::bf2142;
 #define CHECK(x) do {if(!(x)){printf("Failed line %d: %s\n",__LINE__,#x);return 1;}}while(0)
 int main(){
     CHECK(MotionWeapon("knife")==MotionKind::Knife);CHECK(MotionWeapon("unl_grenade_frag")==MotionKind::Frag);
+    for(const char* melee:{"knife_normal","knife_unlock","kni_knife","melee_machete","melee_ice_axe"})CHECK(MotionWeapon(melee)==MotionKind::Knife);
     CHECK(MotionWeapon("eu_mg")==MotionKind::None);CHECK(MotionWeapon("knife_projectile")==MotionKind::None);
     MotionInput in{};in.owner=17;in.kind=MotionKind::Knife;in.active=true;in.head={0,1.7f,0};in.hand={.2f,1.4f,-.4f};in.time=1000000000;
     MotionActions policy;auto step=[&](int ms=20){in.time+=std::int64_t(ms)*1000000;return policy.Update(in);};

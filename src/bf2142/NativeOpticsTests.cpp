@@ -47,8 +47,19 @@ int main(){
   factors[1]=def->nativeFactor;const auto unchanged=z;
   LodHook(z.data(),nullptr,1);
   if(!ReadNativeOptic(&optic)||optic.definition!=def||std::abs(optic.magnification-def->magnification)>.0001f||lastLod!=0||z!=unchanged){printf("Stock optic profile failed: %s\n",profile);return 4;}
+  if(def->alternateNativeFactor>0.f){
+   factors[1]=def->alternateNativeFactor;
+   LodHook(z.data(),nullptr,1);
+   if(!ReadNativeOptic(&optic)||optic.definition!=def||std::abs(optic.magnification-def->magnification)>.0001f||lastLod!=0){printf("Alternate optic profile failed: %s\n",profile);return 5;}
+   factors[1]=def->nativeFactor;
+  }
   factors[1]+=.01f;ok=ok&&!ReadNativeOptic(&optic);
  }
+ // Verify multi-step magnification scaling from Remaster alternate factor (Pilum 0.312 -> 0.106).
+ std::memset(t.data()+0x10,0,16);std::memcpy(t.data()+0x10,"unl_av_rifle",13);Set(t.data(),0x20,12u);Set(t.data(),0x24,15u);
+ factors={0,.312f,.106f};Set(zt.data(),0x1c,factors.data()+3);Set(z.data(),0x1c,2);
+ ok=ok && ReadNativeOptic(&optic) && std::abs(optic.magnification-(2.f*.312f/.106f))<.001f;
+ Set(zt.data(),0x1c,factors.data()+2);Set(z.data(),0x1c,1);
  std::memset(t.data()+0x10,0,16);std::memcpy(t.data()+0x10,"eu_ar_rifle",12);Set(t.data(),0x20,11u);Set(t.data(),0x24,15u);factors[1]=.484f;
  // Automatic ADS uses native transitions, not a visual-only accuracy shortcut.
  setZoom=reinterpret_cast<SetZoom>(ZoomSpy);Set(z.data(),0x1c,0);ConfigureAutomaticAds(true);

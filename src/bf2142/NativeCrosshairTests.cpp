@@ -32,14 +32,14 @@ int main(){
  const BYTE intMap[]={0x55,0x8b,0xec,0x83,0xec,8,0x56,0x8d,0x71,0x1c};
  std::memcpy(g+0x4e490,intMap,sizeof(intMap));const BYTE reg[]={0xff,0x52,0x1c};std::memcpy(g+0x39f84f,reg,sizeof(reg));
  Put(g,0x39f82f,g+0x5b4238);std::memcpy(g+0x5b4238,"GuiIndex",9);Put(g,0x5221e0+0x20,g+0x4e490);Put(g,0x5221e0+0x24,g+0x4e320);
- for(int zoom:{24,25,51,55,59,63,78,80,81,82,84,88,90,92,93}){
+ for(int zoom:{24,25,51,55,59,63,78,80,81,82,84,88,90,92,93,550,552,599,1051,1053,1059}){
   index=zoom;{CrosshairScope scope(g);if(index!=1024||alpha!=0)return 5;
    {CrosshairScope nested(g);if(index!=1024||alpha!=0)return 6;}
    if(index!=1024||alpha!=0)return 7;
   }if(index!=zoom||alpha!=.8f)return 8;
   {CrosshairScope optic(g,true);if(!optic.Optic()||index!=zoom||alpha!=1)return 15;}if(alpha!=.8f)return 16;
  }
- for(int other:{0,50,52,54,58,75,77,79,85,89,96,777}){index=other;{CrosshairScope scope(g);if(index!=other||alpha!=0)return 9;}if(alpha!=.8f)return 10;}
+ for(int other:{0,50,52,54,58,75,77,79,85,89,96,549,553,560,577,588,777,1050,1052,1058}){index=other;{CrosshairScope scope(g);if(index!=other||alpha!=0)return 9;}if(alpha!=.8f)return 10;}
  index=84;SetCrosshairHidden(false);{CrosshairScope scope(g);if(index!=1024||alpha!=.8f)return 11;}SetCrosshairHidden(true);
  index=84;{CrosshairScope optic(g,true);if(index!=84||alpha!=1)return 17;
   {CrosshairScope flash(g);if(index!=84||alpha!=1)return 18;}
@@ -62,7 +62,9 @@ int main(){
                        "EuMachineZoomCullNode","EuSniperHudCullNode","PacSniperHudCullNode",
                        "EuSmgZoomCullNode","PacZoomCullNode","EuAntiVehicleCullNode","PacAntiVehicleCullNode",
                        "PacMachineZoomCullNode","EuRocketZoomCullNode","PacRocketZoomCullNode",
-                       "EuSoldierAACullNode","PacSoldierAACullNode"}){
+                       "EuSoldierAACullNode","PacSoldierAACullNode",
+                       "RemasterRifleZoomCullNode","RemasterCarbineZoomCullNode","VostokZoomCullNode",
+                       "EuSlugZoomCullNode","EuSlugRedZoomCullNode","RemRifleMiniDotZoomCullNode"}){
   Put(node.data(),0x18,name);index=84;draws=0;
   {CrosshairScope main(g);draw();if(draws||index!=1024)return 31;}
   if(index!=84||Read<float>(node.data(),0x14)!=1)return 32;
