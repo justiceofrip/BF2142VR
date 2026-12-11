@@ -21,7 +21,7 @@ VR players do **not** install the flat addon too. Unmodified desktop clients can
 
 ## Quick install
 
-You need your own working **BF2142 v1.51** installation on Windows x64. Set up Reclamation/OpenSpy separately and confirm you can log in. VR has primarily been tested with Quest 3 controllers through Steam Link/SteamVR. Remaster and other weapon packs are not supported by this installer.
+You need your own working **BF2142 v1.51** installation on Windows x64. Set up Reclamation/OpenSpy separately and confirm you can log in. VR has primarily been tested with Quest 3 controllers through Steam Link/SteamVR. **BF2142 Project Remaster v17 Final** is supported when extracted into `mods\Project_Remaster_v17_Final` (select it in the launcher's **Play VR Mod** dropdown or pass `-Mod Project_Remaster_v17_Final` to `Player.ps1`); keep `mods\bf2142` as stock v1.51.
 
 1. Close BF2142, open BF2142VRSetup.exe, select `BF2142.exe`, and click **Install / Update**. The full ZIP and `Setup.cmd` remain an offline alternative.
 2. Connect your headset to SteamVR. Open **Battlefield 2142 VR** and click **Play VR**. Use the same launcher for **Check for updates** and **Repair**.

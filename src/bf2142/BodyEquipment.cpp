@@ -15,11 +15,11 @@ struct Screen {float x,y,z,u,v;};
 }
 bool BodyEquipment::Load(const std::wstring& path) noexcept {
     ResetGpu();models.clear();try {
-        if(path.empty() || std::filesystem::file_size(path)>32*1024*1024)return false;
+        if(path.empty() || std::filesystem::file_size(path)>128*1024*1024)return false;
         std::ifstream f(std::filesystem::path(path),std::ios::binary);char magic[8]{};f.read(magic,8);
         if(std::string_view(magic,8)!="BFHP0001")return false;
         const auto word=[&](){unsigned n=0;f.read(reinterpret_cast<char*>(&n),4);if(!f)throw 1;return n;};
-        const unsigned count=word();if(!count||count>128)return false;
+        const unsigned count=word();if(!count||count>256)return false;
         std::vector<Model> result;
         for(unsigned i=0;i<count;++i){
             Model model;const auto n=word();if(!n||n>48)return false;model.name.resize(n);f.read(model.name.data(),n);

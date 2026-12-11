@@ -34,6 +34,18 @@ class CoverageTests(unittest.TestCase):
         text='{"unl_test_rifle",{0,.1f,-.2f},.01f,.01f,false,.484f,2.f}'
         self.assertEqual(profiles(text)['unl_test_rifle']['factor'],.484)
         with self.assertRaises(ValueError):profiles(text+text)
+        rem_text='{"eu_ar_rifle",{0,.1f,-.2f},.01f,.01f,false,.484f,2.f,false,false,true,.45f}'
+        rem_mod='{"as_ar_vostok",{0,.1f,-.2f},.01f,.01f,false,.85f,1.5f,false,false,false,0.f,true}'
+        parsed=profiles(rem_text+'\n'+rem_mod)
+        self.assertEqual(parsed['eu_ar_rifle']['alt_factor'],.45)
+        self.assertFalse(parsed['eu_ar_rifle']['mod_only'])
+        self.assertTrue(parsed['as_ar_vostok']['mod_only'])
+        # Stock audit ignores mod_only profiles and accepts stock factor; custom mod accepts alt_factor.
+        rec=self.record('eu_ar_rifle');rec['factors']=[0,.45]
+        _,errs=audit([rec],parsed,{'EuAssaultZoom':{84}},{'EuAssaultZoomCullNode'},{84},include_mod_only=False)
+        self.assertFalse(errs)
+        _,errs=audit([rec],parsed,{'EuAssaultZoom':{84}},{'EuAssaultZoomCullNode'},{84},include_mod_only=True)
+        self.assertTrue(any('as_ar_vostok' in e for e in errs))
     def test_archive_parsing_and_commented_properties(self):
         memory=io.BytesIO()
         with zipfile.ZipFile(memory,'w') as z:

@@ -55,8 +55,10 @@ VrSettings LoadVrSettings(const std::wstring& logPath) {
     s.weaponFaceFade=false; // v24 fade rejected by the owner; old INIs cannot enable it.
     s.toggleWeaponGrip=GetPrivateProfileIntW(L"VR",L"ToggleWeaponGrip",1,path.c_str())!=0;
     s.grenadeArc=GetPrivateProfileIntW(L"VR",L"GrenadeArc",1,path.c_str())!=0;
-    wchar_t equipment[32768]{};GetPrivateProfileStringW(L"VR",L"BodyEquipmentFile",L"",equipment,32768,path.c_str());
-    s.bodyEquipmentFile=equipment;
+    wchar_t equipment[32768]{};
+    const DWORD equipOverride=GetEnvironmentVariableW(L"BF2142VR_BODY_EQUIPMENT",equipment,32768);
+    if(equipOverride && equipOverride<32768)s.bodyEquipmentFile=equipment;
+    else {GetPrivateProfileStringW(L"VR",L"BodyEquipmentFile",L"",equipment,32768,path.c_str());s.bodyEquipmentFile=equipment;}
     GetPrivateProfileStringW(L"VR",L"LobbySceneFile",L"",equipment,32768,path.c_str());s.lobbySceneFile=equipment;
     return s;
 }

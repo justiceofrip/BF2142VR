@@ -170,7 +170,9 @@ std::optional<BodyBones> SolveRemoteArms(const BodyBones& native,const Packet& p
  // bot mirror may hold another weapon and must keep its authored attachment.
  const bool trackedItem=p.kind!=Mirror&&(
   !std::strcmp(p.weaponName.data(),"knife")||!std::strcmp(p.weaponName.data(),"knife_unlock")||
+  !std::strcmp(p.weaponName.data(),"knife_normal")||!std::strcmp(p.weaponName.data(),"kni_knife")||
   !std::strcmp(p.weaponName.data(),"eu_ar_rifle")||!std::strcmp(p.weaponName.data(),"as_ar_rifle")||
+  !std::strcmp(p.weaponName.data(),"eu_ar_scar11")||
   !std::strcmp(p.weaponName.data(),"unl_hub_medic")||!std::strcmp(p.weaponName.data(),"unl_hub_ammo"));
  const bool itemHand=(p.flags&LeftCrateHeld)?leftApplied:(p.flags&WeaponHeld)&&rightApplied;
  if(trackedItem&&itemHand&&InverseRigid(p.weapon)){

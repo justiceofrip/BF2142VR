@@ -13,12 +13,13 @@ BYTE* widgetImage=nullptr;
 using CullDraw=void(__thiscall*)(void*,void*,void*,void*,void*,void*);
 CullDraw nativeCullDraw=nullptr;
 template<class T>T Read(const void* p,size_t off=0){T v{};std::memcpy(&v,static_cast<const BYTE*>(p)+off,sizeof(v));return v;}
-// Stock ADS HUD selectors. Disable the entire weapon widget root on the main
-// panel, including fixed-opacity rangefinders and scope stabilizers. The optic
-// layer replays the unchanged native selector, then isolates its pixels.
-bool OpticHud(int index){switch(index){case 24:case 25:case 51:case 55:case 59:case 63:case 78:case 80:case 81:case 82:case 84:case 88:case 90:case 92:case 93:return true;default:return false;}}
+// Stock and Project Remaster v17 ADS HUD selectors. Disable the entire weapon
+// widget root on the main panel, including fixed-opacity rangefinders and scope
+// stabilizers. The optic layer replays the unchanged native selector, then
+// isolates its pixels.
+bool OpticHud(int index){switch(index){case 24:case 25:case 51:case 55:case 59:case 63:case 78:case 80:case 81:case 82:case 84:case 88:case 90:case 92:case 93:case 550:case 552:case 599:case 1051:case 1053:case 1059:return true;default:return false;}}
 // Show-variable results and alpha are cached during HUD update, before Draw.
-// Changing GuiIndex during Draw cannot hide these nodes. Match only stock
+// Changing GuiIndex during Draw cannot hide these nodes. Match only known
 // scope roots, not HP/ammo, menus, hip crosshairs or vehicle artwork.
 bool ScopeWidget(const char* name){
  if(!name)return false;
@@ -29,7 +30,11 @@ bool ScopeWidget(const char* name){
      "EuRocketZoomCullNode","PacRocketZoomCullNode",
      // The AA zoom root carries its reticle and native lock information.
      // Individual static picture nodes need not have their own cull wrapper.
-     "EuSoldierAACullNode","PacSoldierAACullNode"})if(!std::strcmp(name,known))return true;
+     "EuSoldierAACullNode","PacSoldierAACullNode",
+     // Project Remaster v17 Final zoom HUD roots.
+     "RemasterRifleZoomCullNode","RemasterCarbineZoomCullNode",
+     "VostokZoomCullNode","EuSlugZoomCullNode","EuSlugRedZoomCullNode",
+     "RemRifleMiniDotZoomCullNode"})if(!std::strcmp(name,known))return true;
  return false;
 }
 enum class HudNode { Other, Scope, Tickets };
@@ -101,7 +106,7 @@ int* ResolveGui(const BYTE* game){
      Read<const BYTE*>(game,0x39f82f)!=game+0x5b4238||std::memcmp(game+0x5b4238,"GuiIndex",9)||
      Read<const BYTE*>(game,0x5221e0+0x20)!=game+0x4e490||Read<const BYTE*>(game,0x5221e0+0x24)!=game+0x4e320)return nullptr;
   const auto manager=Read<const BYTE*>(game,0x60f79c);if(!manager||Read<const BYTE*>(manager)!=game+0x5221e0)return nullptr;
-  auto p=static_cast<int*>(NamedValue(manager,"GuiIndex",0x20));return p&&*p>=0&&*p<=1024?p:nullptr;
+  auto p=static_cast<int*>(NamedValue(manager,"GuiIndex",0x20));return p&&*p>=0&&*p<=4096?p:nullptr;
  }__except(EXCEPTION_EXECUTE_HANDLER){}return nullptr;
 }
 }

@@ -5,7 +5,9 @@
 namespace bfvr::bf2142 {
 enum class MotionKind { None, Knife, Frag };
 inline MotionKind MotionWeapon(std::string_view name) noexcept {
-    return name=="knife"?MotionKind::Knife:name=="unl_grenade_frag"?MotionKind::Frag:MotionKind::None;
+    if(name=="knife"||name=="knife_normal"||name=="knife_unlock"||name=="kni_knife"||
+       name=="melee_machete"||name=="melee_ice_axe")return MotionKind::Knife;
+    return name=="unl_grenade_frag"?MotionKind::Frag:MotionKind::None;
 }
 struct MotionInput {
     std::uint64_t owner=0;std::int64_t time=0;

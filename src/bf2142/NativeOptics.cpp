@@ -43,7 +43,7 @@ bool Profile(){
             game[0x1da7e1]==0xc2 && game[0x1da7e2]==4 && game[0x1da7e3]==0;
     }__except(EXCEPTION_EXECUTE_HANDLER){return false;}
 }
-struct Weapon {const OpticDefinition* definition=nullptr;void* zoomBase=nullptr;int step=0;float factor=0;};
+struct Weapon {const OpticDefinition* definition=nullptr;void* zoomBase=nullptr;int step=0;float factor=0;float matchedFactor=0;};
 bool ReadWeapon(void* weapon,Weapon* result){
     __try {
         if(!weapon||Read<void*>(weapon)!=game+0x56cd88)return false;
@@ -69,14 +69,16 @@ bool ReadWeapon(void* weapon,Weapon* result){
             if(!zoom||Read<void*>(zoom)!=game+0x571640||Read<int>(zoom,0x2c)!=1)return false;
             const auto begin=Read<const float*>(zoom,0x18),end=Read<const float*>(zoom,0x1c);
             if(!begin||end<begin||size_t(end-begin)<2||size_t(end-begin)>16)return false;
-            if(!std::isfinite(begin[0])||std::abs(begin[0])>.00001f||!std::isfinite(begin[1])||std::abs(begin[1]-definition->nativeFactor)>.0001f)return false;
+            const auto matchesFactor=[&](float expected){return expected>0.f&&std::abs(begin[1]-expected)<=.0001f;};
+            const float matchedFactor=matchesFactor(definition->nativeFactor)?definition->nativeFactor:(matchesFactor(definition->alternateNativeFactor)?definition->alternateNativeFactor:0.f);
+            if(!std::isfinite(begin[0])||std::abs(begin[0])>.00001f||!std::isfinite(begin[1])||matchedFactor<=0.f)return false;
             const int step=Read<int>(component,0xc);
             if(step<0||size_t(step)>=size_t(end-begin))return false;
             const float fine=Read<float>(component,0x24);
             if(!std::isfinite(fine)||fine<0||fine>.4f)return false;
             const float factor=begin[step]-fine;
             if(step && (!std::isfinite(factor)||factor<.04f||factor>.85f))return false;
-            *result={definition,const_cast<BYTE*>(base),step,factor};return true;
+            *result={definition,const_cast<BYTE*>(base),step,factor,matchedFactor};return true;
         }
         return false;
     }__except(EXCEPTION_EXECUTE_HANDLER){return false;}
@@ -99,7 +101,7 @@ bool InstallNativeOptics(LogFunction logger){
 bool ReadNativeOptic(GunOptic* optic){
     if(!enabled||!optic)return false;TrackedWeaponFrame frame;Weapon weapon;
     if(!ReadTrackedWeaponFrame(&frame)||!ReadWeapon(frame.weapon,&weapon)||!weapon.step)return false;
-    const float magnification=weapon.definition->magnification<=1.f?1.f:std::clamp(weapon.definition->magnification*weapon.definition->nativeFactor/weapon.factor,1.f,16.f);
+    const float magnification=weapon.definition->magnification<=1.f?1.f:std::clamp(weapon.definition->magnification*weapon.matchedFactor/weapon.factor,1.f,16.f);
     *optic={weapon.definition,frame.world,magnification};
     if(!reported && logLine){reported=true;logLine("Native VR optic active: %s, zoom step=%d, magnification=%.2f; gameplay zoom retained.",weapon.definition->name,weapon.step,magnification);}
     return true;

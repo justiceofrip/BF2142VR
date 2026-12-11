@@ -1,5 +1,28 @@
 # BFVR Changelog
 
+## Unreleased — BF2142 Project Remaster v17 Final compatibility
+
+- Add VR optical profiles for all nine new Project Remaster v17 Final zoom-LOD
+  weapons (`as_ar_vostok`, `as_rsvk_taganrog`, `eu_ar_scar11`, `eu_rorsch_mk_v`,
+  `eu_seburo_sr`, `proton_smg`, `unl_lmg`, `unl_sni_lasergun`, `unl_sni_skr42`),
+  and accept Remaster's updated native zoom factors on modified stock optics
+  (`eu_ar_rifle`, `eu_aa`, `unl_av_rifle`, `unl_har_rifle`, `unl_har_rocket`,
+  `unl_hmg`) without relaxing stock fail-closed checks.
+- Route Project Remaster v17 zoom HUD selectors (`550`, `552`, `599`, `1051`,
+  `1053`, `1059`) and cull nodes (`RemasterRifleZoomCullNode`,
+  `RemasterCarbineZoomCullNode`, `VostokZoomCullNode`, `EuSlugZoomCullNode`,
+  `EuSlugRedZoomCullNode`, `RemRifleMiniDotZoomCullNode`), and raise `GuiIndex`
+  validation above `1024` so Remaster's `1050`-series HUDs resolve cleanly.
+- Add melee, sidearm pistol, remote-IK, and BP1/Remaster vehicle profiles
+  (Hachimoto, Goliath, and bot-enabled Titan control objects).
+- Add non-destructive custom mod asset export (`SetupAssets.py mod-assets`,
+  relative texture resolution in `ExportBodyEquipment.py`, `BF2142VR_BODY_EQUIPMENT`
+  override in `VrSettings.cpp`) and mod selection in `Player.ps1` and the
+  launcher GUI (`BF2142VRSetup`).
+- Verified by x86/x64 builds, Win32 CTest, installer tests, and read-only weapon
+  audits against both stock v1.51 and Project Remaster v17 Final; live headset
+  testing is still required.
+
 ## BF2142 VR 0.2.0-beta.4-hotfix.4 (2026-10-13)
 
 - Add gun pitch calibration, support-hand hold-until-release (default), and an

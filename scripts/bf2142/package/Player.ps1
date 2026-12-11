@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([ValidateSet('Setup','Play','Desktop','Uninstall','Inspect')][string]$Action='Setup',[string]$GameDir,[switch]$NoShortcut,[switch]$NonInteractive)
+param([ValidateSet('Setup','Play','Desktop','Uninstall','Inspect')][string]$Action='Setup',[string]$GameDir,[ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$Mod='bf2142',[switch]$NoShortcut,[switch]$NonInteractive)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $worker=Join-Path $PSScriptRoot 'SetupAssets.exe'
@@ -76,7 +76,7 @@ try {
   if(-not $GameDir){exit 0}
   $installed=Join-Path $GameDir 'BF2142VR'
   if(-not(Test-Path -LiteralPath (Join-Path $installed 'install.json'))){throw 'Run Setup.cmd first.'}
-  & (Join-Path $installed 'tools\Player.ps1') -Action $Action
+  & (Join-Path $installed 'tools\Player.ps1') -Action $Action -Mod $Mod
   exit $LASTEXITCODE
  }
  if($Action -eq 'Uninstall'){
@@ -104,6 +104,21 @@ try {
  $launcher=Join-Path $root 'runtime\x86\BF2142VRLauncher.exe'
  $presenter=Join-Path $root 'runtime\x64\BFVRPresenter.exe'
  $launchArgs=@('--game-dir',$game,'--windowed')
+ if($Mod -ne 'bf2142'){
+  $modPath=Join-Path $game ("mods\$Mod")
+  if(-not(Test-Path -LiteralPath $modPath -PathType Container)){throw "Selected mod is not installed under mods\: $Mod"}
+  $modWeapons=Join-Path $modPath 'Objects\Weapons_client.zip'
+  if(Test-Path -LiteralPath $modWeapons -PathType Leaf){
+   $modEquip=Join-Path $root ("generated\BodyEquipment-$Mod.bin")
+   $needsBuild=-not(Test-Path -LiteralPath $modEquip -PathType Leaf)
+   if(-not $needsBuild){$needsBuild=(Get-Item -LiteralPath $modWeapons).LastWriteTimeUtc -gt (Get-Item -LiteralPath $modEquip).LastWriteTimeUtc}
+   if($needsBuild){Run-Worker @('mod-assets','--root',$root,'--mod',$Mod)}
+   if(Test-Path -LiteralPath $modEquip -PathType Leaf){$env:BF2142VR_BODY_EQUIPMENT=$modEquip}
+  }
+  $launchArgs+=@('--mod',$Mod)
+ } else {
+  Remove-Item Env:BF2142VR_BODY_EQUIPMENT -ErrorAction SilentlyContinue
+ }
  if($Action -eq 'Desktop'){$launchArgs+='--desktop-vr'}else{$launchArgs+=@('--presenter',$presenter,'--headset-resolution')}
  if($Action -eq 'Inspect'){$launchArgs+='--inspect'}
  elseif($Action -ne 'Desktop'){
